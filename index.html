@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>DuoCo Strip</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
@@ -10,7 +10,7 @@
 :root{--bg:#eceef3;--fg:#15161c;--mut:#5d6070;--panel:#ffffffb8;--line:#15161c24;--glow:150,150,160;--c:255,255,255;--b:255,255,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161b;--fg:#f1eef5;--mut:#a29fb0;--panel:#24222bb8;--line:#f1eef52e}}
 :root[data-theme="dark"]{--bg:#17161b;--fg:#f1eef5;--mut:#a29fb0;--panel:#24222bb8;--line:#f1eef52e}
-html,body{height:100%}
+html,body{height:100%;touch-action:pan-x pan-y}
 body{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--fg);background:radial-gradient(90% 55% at 50% 0%,rgba(var(--glow),.5),transparent 72%),var(--bg);background-attachment:fixed}
 main{max-width:440px;margin:0 auto;padding:22px 20px 120px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -31,7 +31,7 @@ button{cursor:pointer}
 .sw2::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
 .sw2[aria-checked="true"]{background:var(--fg)}
 .sw2[aria-checked="true"]::after{transform:translateX(22px);background:var(--bg)}
-.wheel{position:relative;width:min(80vw,330px);aspect-ratio:1;margin:26px auto 14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.wheel{position:relative;width:min(80vw,330px);aspect-ratio:1;margin:26px auto 14px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none}
 .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);-webkit-mask:radial-gradient(circle closest-side,transparent 56%,#000 56.5%);mask:radial-gradient(circle closest-side,transparent 56%,#000 56.5%)}
 .hole{position:absolute;inset:30%;border-radius:50%;background:rgb(var(--c));box-shadow:0 0 40px 8px rgba(var(--c),.6);transition:background .15s}
 .wheel.off .hole{background:var(--line);box-shadow:none}
@@ -78,6 +78,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
         <label>Bleu<input id="cb" type="number" inputmode="numeric" min="0" max="255"></label>
       </div>
     </section>
+    <section id="rsec" hidden><h2>Récentes</h2><div class="sq" id="rc"></div></section>
     <section><h2>Couleurs rapides</h2><div class="sq" id="sq"></div></section>
   </div>
 
@@ -94,14 +95,20 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
   var $=function(s){return document.querySelector(s)};
   var $$=function(s){return document.querySelectorAll(s)};
   var root=document.documentElement;
+  var SVC="0000fff0-0000-1000-8000-00805f9b34fb",CHR="0000fff3-0000-1000-8000-00805f9b34fb";
   var ON=[0x7E,0x00,0x04,0xF0,0x00,0x01,0xFF,0x00,0xEF];
   var OFF=[0x7E,0x00,0x04,0x00,0x00,0x00,0xFF,0x00,0xEF];
   var QUICK=[["Blanc chaud",[255,170,90]],["Jaune",[255,230,0]],["Blanc",[255,255,255]],["Cyan",[0,230,255]],["Rouge",[255,0,0]],["Vert",[0,255,40]],["Bleu",[20,60,255]],["Violet",[150,40,255]],["Rose",[255,40,150]]];
   var DAYS=["Lu","Ma","Me","Je","Ve","Sa","Di"];
   var S={on:true,base:[0,140,255],v:100};
   var T={on:{en:false,time:"07:00",days:0},off:{en:false,time:"23:00",days:0},touched:false};
+  var R=[];
   var ch=null,queue=[],busy=false,connected=false,tt=null;
   try{var sv=JSON.parse(localStorage.getItem("duoco-timers")||"null");if(sv)T=sv}catch(e){}
+  try{var rv=JSON.parse(localStorage.getItem("duoco-recent")||"[]");if(rv&&rv.length)R=rv}catch(e){}
+
+  // Pas de zoom
+  ["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()})});
 
   function hsv(h){var f=function(n){var k=(n+h/60)%6;return Math.round(255*(1-Math.max(0,Math.min(k,4-k,1))))};return [f(5),f(3),f(1)]}
   function hueOf(c){var r=c[0],g=c[1],b=c[2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return null;var h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;return h<0?h+360:h}
@@ -123,6 +130,26 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
     $("#pwlabel").textContent=S.on?"Allumé":"Éteint";
     if(!skip)["cr","cg","cb"].forEach(function(id,i){$("#"+id).value=S.base[i]});
     $$("#sq button").forEach(function(b,i){b.setAttribute("aria-pressed",QUICK[i][1].join()===S.base.join())});
+  }
+
+  // Couleurs récentes
+  function renderRecent(){
+    var box=$("#rc");box.innerHTML="";
+    $("#rsec").hidden=!R.length;
+    R.forEach(function(c){
+      var b=document.createElement("button");b.type="button";
+      b.setAttribute("aria-label","Couleur récente "+c.join(", "));
+      b.style.setProperty("--s","rgb("+c.join(",")+")");
+      b.addEventListener("click",function(){S.base=c.slice();setColor()});
+      box.appendChild(b);
+    });
+  }
+  function addRecent(){
+    var k=S.base.join();
+    R=R.filter(function(c){return c.join()!==k});
+    R.unshift(S.base.slice());R=R.slice(0,10);
+    try{localStorage.setItem("duoco-recent",JSON.stringify(R))}catch(e){}
+    renderRecent();
   }
 
   async function pump(){
@@ -156,25 +183,27 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
   }
   wh.addEventListener("pointerdown",function(e){
     var r=wh.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))/(r.width/2);
-    if(d<.5||d>1.12)return;
+    if(d<.5||d>1)return;
     drag=true;wh.setPointerCapture(e.pointerId);pick(e);
   });
   wh.addEventListener("pointermove",function(e){if(drag)pick(e)});
-  ["pointerup","pointercancel"].forEach(function(n){wh.addEventListener(n,function(){drag=false})});
+  ["pointerup","pointercancel"].forEach(function(n){wh.addEventListener(n,function(){if(drag){drag=false;addRecent()}})});
 
   // Cases rouge / vert / bleu
   ["cr","cg","cb"].forEach(function(id,i){
-    $("#"+id).addEventListener("input",function(e){
+    var el=$("#"+id);
+    el.addEventListener("input",function(e){
       var n=Math.max(0,Math.min(255,parseInt(e.target.value,10)||0));
       S.base[i]=n;setColor(true);
     });
+    el.addEventListener("change",addRecent);
   });
 
   // Couleurs rapides
   QUICK.forEach(function(p){
     var b=document.createElement("button");b.type="button";b.setAttribute("aria-label",p[0]);
     b.style.setProperty("--s","rgb("+p[1].join(",")+")");
-    b.addEventListener("click",function(){S.base=p[1].slice();setColor()});
+    b.addEventListener("click",function(){S.base=p[1].slice();setColor();addRecent()});
     $("#sq").appendChild(b);
   });
   $("#val").addEventListener("input",function(e){S.v=+e.target.value;setColor(true)});
@@ -206,14 +235,14 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
       c.querySelectorAll(".day").forEach(function(d,i){d.setAttribute("aria-pressed",!!(t.days&(1<<i)))});
     });
   }
-  function pushTimers(){push(syncCmd());push(sched("on"));push(sched("off"))}
   function timerChanged(){
     T.touched=true;
     try{localStorage.setItem("duoco-timers",JSON.stringify(T))}catch(e){}
     renderT();clearTimeout(tt);
     tt=setTimeout(function(){
       if(!connected){setStatus("Horaires gardés. Ils partiront à la connexion.");return}
-      pushTimers();setStatus("Horaires enregistrés dans le bandeau.");
+      push(syncCmd());push(sched("on"));push(sched("off"));
+      setStatus("Horaires enregistrés dans le bandeau.");
     },500);
   }
   $("#p-tim").addEventListener("click",function(e){
@@ -234,23 +263,24 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
     if(connected&&ch){ch.service.device.gatt.disconnect();return}
     try{
       setStatus("Recherche du bandeau…");
-      var d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xfff0]});
+      var d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC]});
       d.addEventListener("gattserverdisconnected",function(){ch=null;connected=false;$("#conn").textContent="Connecter";$("#conn").className="";setStatus("Bandeau déconnecté.")});
       var srv=await d.gatt.connect();
-      var svc=await srv.getPrimaryService(0xfff0);
-      ch=await svc.getCharacteristic(0xfff3);
+      var svc=await srv.getPrimaryService(SVC);
+      ch=await svc.getCharacteristic(CHR);
       connected=true;$("#conn").textContent="Déconnecter";$("#conn").className="on";
       setStatus("Connecté à "+d.name+".");
       push(syncCmd());
       push(S.on?ON:OFF);if(S.on)push(colorCmd(),true);
       if(T.touched){push(sched("on"));push(sched("off"))}
     }catch(e){
+      var m=e&&(e.message||e.name);
       if(e&&e.name==="NotFoundError")setStatus("Aucun bandeau choisi.");
-      else setStatus("Erreur : "+(e&&e.name)+" / "+(e&&e.message),true);
+      else setStatus("Connexion impossible : "+(m||String(e)),true);
     }
   });
 
-  renderT();render();
+  renderT();renderRecent();render();
 })();
 </script>
 </body>
