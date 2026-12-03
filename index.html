@@ -246,7 +246,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
       if(T.touched){push(sched("on"));push(sched("off"))}
     }catch(e){
       if(e&&e.name==="NotFoundError")setStatus("Aucun bandeau choisi.");
-      else setStatus("Connexion impossible. Ferme l’appli DuoCo Strip et réessaie.",true);
+      else setStatus("Erreur : "+(e&&e.name)+" / "+(e&&e.message),true);
     }
   });
 
