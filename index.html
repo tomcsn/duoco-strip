@@ -234,7 +234,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stro
     if(connected&&ch){ch.service.device.gatt.disconnect();return}
     try{
       setStatus("Recherche du bandeau…");
-      var d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:"ELK"}],optionalServices:[0xfff0]});
+      var d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xfff0]});
       d.addEventListener("gattserverdisconnected",function(){ch=null;connected=false;$("#conn").textContent="Connecter";$("#conn").className="";setStatus("Bandeau déconnecté.")});
       var srv=await d.gatt.connect();
       var svc=await srv.getPrimaryService(0xfff0);
