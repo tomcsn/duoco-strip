@@ -7,34 +7,55 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eceef3;--fg:#15161c;--mut:#5d6070;--panel:#ffffffb8;--line:#15161c24;--glow:150,150,160;--c:255,255,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#eceef3;--fg:#15161c;--mut:#5d6070;--panel:#ffffffb8;--line:#15161c24;--glow:150,150,160;--c:255,255,255;--b:255,255,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161b;--fg:#f1eef5;--mut:#a29fb0;--panel:#24222bb8;--line:#f1eef52e}}
 :root[data-theme="dark"]{--bg:#17161b;--fg:#f1eef5;--mut:#a29fb0;--panel:#24222bb8;--line:#f1eef52e}
 html,body{height:100%}
-body{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--fg);background:radial-gradient(90% 55% at 50% 0%,rgba(var(--glow),.5),transparent 72%),var(--bg);background-attachment:fixed;transition:background .3s}
-main{max-width:440px;margin:0 auto;padding:22px 20px 40px}
+body{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--fg);background:radial-gradient(90% 55% at 50% 0%,rgba(var(--glow),.5),transparent 72%),var(--bg);background-attachment:fixed}
+main{max-width:440px;margin:0 auto;padding:22px 20px 120px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-size:1.9rem;line-height:1;margin:0;font-weight:700;letter-spacing:-.02em}
-button{font:inherit;color:inherit;cursor:pointer}
+h2{font-size:1.05rem;margin:0;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
 :focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+[hidden]{display:none!important}
 #conn{border:1.5px solid var(--fg);background:transparent;border-radius:999px;padding:9px 16px;font-weight:700}
 #conn.on{background:var(--fg);color:var(--bg)}
 #status{margin:10px 0 0;color:var(--mut);font-size:.95rem;min-height:1.3em}
 #status.err{color:#c4372c}
-.strip{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;margin:30px 0 26px;padding:18px 14px;background:var(--panel);border-radius:22px}
-.strip i{aspect-ratio:1;border-radius:50%;background:rgb(var(--c));box-shadow:0 0 14px 2px rgba(var(--c),.75);transition:background .15s,box-shadow .15s}
-.strip.off i{background:var(--line);box-shadow:none}
-#power{width:100%;border:0;border-radius:18px;padding:18px;font-size:1.25rem;font-weight:700;background:var(--fg);color:var(--bg)}
-section{margin-top:30px}
-h2{font-size:1.05rem;margin:0 0 14px;font-weight:700}
-.sw{display:flex;flex-wrap:wrap;gap:12px}
-.sw button{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--s)}
-.sw button[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:2px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:999px;margin:6px 0;background:var(--track);border:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card{background:var(--panel);border-radius:22px;padding:16px 18px;margin-top:16px}
+.card .row+.row{margin-top:14px}
+.sw2{width:54px;height:32px;border-radius:999px;border:0;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw2::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw2[aria-checked="true"]{background:var(--fg)}
+.sw2[aria-checked="true"]::after{transform:translateX(22px);background:var(--bg)}
+.wheel{position:relative;width:min(80vw,330px);aspect-ratio:1;margin:26px auto 14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);-webkit-mask:radial-gradient(circle closest-side,transparent 56%,#000 56.5%);mask:radial-gradient(circle closest-side,transparent 56%,#000 56.5%)}
+.hole{position:absolute;inset:30%;border-radius:50%;background:rgb(var(--c));box-shadow:0 0 40px 8px rgba(var(--c),.6);transition:background .15s}
+.wheel.off .hole{background:var(--line);box-shadow:none}
+.knob{position:absolute;width:30px;height:30px;border-radius:50%;border:4px solid #fff;box-sizing:border-box;background:rgb(var(--b));box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none}
+section{margin-top:28px}
+section>h2{margin-bottom:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:999px;margin:6px 0;background:linear-gradient(90deg,var(--line),rgb(var(--b)));border:1px solid var(--line)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--fg)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--fg)}
-#hue{--track:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
-#val{--track:linear-gradient(90deg,var(--line),rgb(var(--c)))}
+.rgb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rgb label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--mut)}
+.rgb input{width:100%;box-sizing:border-box;padding:12px 6px;text-align:center;font-size:1.2rem;font-weight:700;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.sq{display:flex;flex-wrap:wrap;gap:10px}
+.sq button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--s)}
+.sq button[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:2px}
+.days{flex-wrap:wrap;justify-content:space-between}
+.day{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:transparent;font-size:.85rem}
+.day[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+input[type=time]{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:1.1rem}
+.hint{color:var(--mut);font-size:.9rem;margin:14px 2px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;color:var(--mut);font-size:.85rem}
+nav button[aria-current="page"]{color:var(--fg);font-weight:700}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -46,45 +67,62 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   </header>
   <p id="status" role="status">Pas de bandeau connecté. Allume-le, puis appuie sur Connecter.</p>
 
-  <div class="strip" id="strip" aria-hidden="true"></div>
-  <button id="power" type="button">Éteindre</button>
+  <div id="p-adj">
+    <div class="row card"><h2 id="pwlabel">Allumé</h2><button class="sw2" id="pw" type="button" role="switch" aria-checked="true" aria-labelledby="pwlabel"></button></div>
+    <div class="wheel" id="wheel"><div class="ring"></div><div class="hole"></div><div class="knob" id="knob"></div></div>
+    <section><h2>Luminosité</h2><input id="val" type="range" min="5" max="100" value="100" aria-label="Luminosité"></section>
+    <section><h2>Rouge, vert, bleu</h2>
+      <div class="rgb">
+        <label>Rouge<input id="cr" type="number" inputmode="numeric" min="0" max="255"></label>
+        <label>Vert<input id="cg" type="number" inputmode="numeric" min="0" max="255"></label>
+        <label>Bleu<input id="cb" type="number" inputmode="numeric" min="0" max="255"></label>
+      </div>
+    </section>
+    <section><h2>Couleurs rapides</h2><div class="sq" id="sq"></div></section>
+  </div>
 
-  <section>
-    <h2>Couleur</h2>
-    <div class="sw" id="sw"></div>
-    <div style="margin-top:18px"><input id="hue" type="range" min="0" max="360" value="210" aria-label="Teinte"></div>
-  </section>
-
-  <section>
-    <h2>Luminosité</h2>
-    <input id="val" type="range" min="5" max="100" value="100" aria-label="Luminosité">
-  </section>
+  <div id="p-tim" hidden></div>
 </main>
+
+<nav>
+  <button type="button" data-p="adj" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><path d="M3 9h4M10 15h4M17 8h4"/></svg>Ajuster</button>
+  <button type="button" data-p="tim"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg>Minutage</button>
+</nav>
 
 <script>
 (function(){
   var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return document.querySelectorAll(s)};
   var root=document.documentElement;
   var ON=[0x7E,0x00,0x04,0xF0,0x00,0x01,0xFF,0x00,0xEF];
   var OFF=[0x7E,0x00,0x04,0x00,0x00,0x00,0xFF,0x00,0xEF];
-  var PRESETS=[["Blanc chaud",[255,170,90]],["Rouge",[255,0,0]],["Orange",[255,100,0]],["Vert",[0,255,40]],["Cyan",[0,230,255]],["Bleu",[20,60,255]],["Violet",[150,40,255]],["Rose",[255,40,150]]];
+  var QUICK=[["Blanc chaud",[255,170,90]],["Jaune",[255,230,0]],["Blanc",[255,255,255]],["Cyan",[0,230,255]],["Rouge",[255,0,0]],["Vert",[0,255,40]],["Bleu",[20,60,255]],["Violet",[150,40,255]],["Rose",[255,40,150]]];
+  var DAYS=["Lu","Ma","Me","Je","Ve","Sa","Di"];
   var S={on:true,base:[0,140,255],v:100};
-  var ch=null,queue=[],busy=false,connected=false;
+  var T={on:{en:false,time:"07:00",days:0},off:{en:false,time:"23:00",days:0},touched:false};
+  var ch=null,queue=[],busy=false,connected=false,tt=null;
+  try{var sv=JSON.parse(localStorage.getItem("duoco-timers")||"null");if(sv)T=sv}catch(e){}
 
   function hsv(h){var f=function(n){var k=(n+h/60)%6;return Math.round(255*(1-Math.max(0,Math.min(k,4-k,1))))};return [f(5),f(3),f(1)]}
+  function hueOf(c){var r=c[0],g=c[1],b=c[2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return null;var h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;return h<0?h+360:h}
   function out(){return S.base.map(function(c){return Math.round(c*S.v/100)})}
   function colorCmd(){var o=out();return [0x7E,0x07,0x05,0x03,o[0],o[1],o[2],0x10,0xEF]}
+  function syncCmd(){var d=new Date();return [0x7E,0x00,0x83,d.getHours(),d.getMinutes(),d.getSeconds(),d.getDay()||7,0x00,0xEF]}
+  function sched(k){var t=T[k],p=t.time.split(":"),act=t.en&&t.days>0;return [0x7E,0x00,0x82,+p[0],+p[1],0x00,k==="on"?0:1,act?(t.days|0x80):t.days,0xEF]}
 
   function setStatus(t,err){var s=$("#status");s.textContent=t;s.className=err?"err":""}
 
-  function render(){
-    var o=out().join(",");
+  function render(skip){
+    var o=out().join(","),H=hueOf(S.base),k=$("#knob");
     root.style.setProperty("--c",o);
+    root.style.setProperty("--b",S.base.join(","));
     root.style.setProperty("--glow",S.on?o:"150,150,160");
-    $("#strip").className="strip"+(S.on?"":" off");
-    $("#power").textContent=S.on?"Éteindre":"Allumer";
-    var pressed=PRESETS.map(function(p){return p[1].join()===S.base.join()});
-    document.querySelectorAll("#sw button").forEach(function(b,i){b.setAttribute("aria-pressed",pressed[i])});
+    $("#wheel").className="wheel"+(S.on?"":" off");
+    if(H===null){k.style.display="none"}else{k.style.display="block";var a=H*Math.PI/180;k.style.left=(50+39.1*Math.sin(a))+"%";k.style.top=(50-39.1*Math.cos(a))+"%"}
+    $("#pw").setAttribute("aria-checked",S.on);
+    $("#pwlabel").textContent=S.on?"Allumé":"Éteint";
+    if(!skip)["cr","cg","cb"].forEach(function(id,i){$("#"+id).value=S.base[i]});
+    $$("#sq button").forEach(function(b,i){b.setAttribute("aria-pressed",QUICK[i][1].join()===S.base.join())});
   }
 
   async function pump(){
@@ -102,25 +140,95 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
     if(isColor&&queue.length&&queue[queue.length-1][1]===0x07)queue.pop();
     queue.push(bytes);pump();
   }
-
-  function setOn(on){S.on=on;render();push(on?ON:OFF);if(on)push(colorCmd(),true)}
-  function setColor(){
-    render();
-    if(!S.on){S.on=true;render();push(ON)}
+  function setOn(on){S.on=on;render(true);push(on?ON:OFF);if(on)push(colorCmd(),true)}
+  function setColor(skip){
+    if(!S.on){S.on=true;push(ON)}
+    render(skip);
     push(colorCmd(),true);
   }
 
-  var strip=$("#strip");for(var i=0;i<20;i++)strip.appendChild(document.createElement("i"));
-  PRESETS.forEach(function(p){
+  // Roue de couleurs : changement en direct
+  var wh=$("#wheel"),drag=false;
+  function pick(e){
+    var r=wh.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    var a=Math.atan2(dx,-dy)*180/Math.PI;if(a<0)a+=360;
+    S.base=hsv(a);setColor();
+  }
+  wh.addEventListener("pointerdown",function(e){
+    var r=wh.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))/(r.width/2);
+    if(d<.5||d>1.12)return;
+    drag=true;wh.setPointerCapture(e.pointerId);pick(e);
+  });
+  wh.addEventListener("pointermove",function(e){if(drag)pick(e)});
+  ["pointerup","pointercancel"].forEach(function(n){wh.addEventListener(n,function(){drag=false})});
+
+  // Cases rouge / vert / bleu
+  ["cr","cg","cb"].forEach(function(id,i){
+    $("#"+id).addEventListener("input",function(e){
+      var n=Math.max(0,Math.min(255,parseInt(e.target.value,10)||0));
+      S.base[i]=n;setColor(true);
+    });
+  });
+
+  // Couleurs rapides
+  QUICK.forEach(function(p){
     var b=document.createElement("button");b.type="button";b.setAttribute("aria-label",p[0]);
     b.style.setProperty("--s","rgb("+p[1].join(",")+")");
     b.addEventListener("click",function(){S.base=p[1].slice();setColor()});
-    $("#sw").appendChild(b);
+    $("#sq").appendChild(b);
   });
-  $("#hue").addEventListener("input",function(e){S.base=hsv(+e.target.value);setColor()});
-  $("#val").addEventListener("input",function(e){S.v=+e.target.value;setColor()});
-  $("#power").addEventListener("click",function(){setOn(!S.on)});
+  $("#val").addEventListener("input",function(e){S.v=+e.target.value;setColor(true)});
+  $("#pw").addEventListener("click",function(){setOn(!S.on)});
 
+  // Onglets
+  $$("nav button").forEach(function(b){
+    b.addEventListener("click",function(){
+      $$("nav button").forEach(function(x){x.removeAttribute("aria-current")});
+      b.setAttribute("aria-current","page");
+      $("#p-adj").hidden=b.dataset.p!=="adj";
+      $("#p-tim").hidden=b.dataset.p!=="tim";
+    });
+  });
+
+  // Minutage
+  function card(k,t){
+    return '<section class="card" data-k="'+k+'"><div class="row"><h2>'+t+'</h2><button type="button" class="sw2" role="switch" data-a="en" aria-label="'+t+'"></button></div>'
+    +'<div class="row"><span>Heure</span><input type="time" data-a="time"></div>'
+    +'<div class="row"><span>Répéter</span></div>'
+    +'<div class="row days">'+DAYS.map(function(d,i){return '<button type="button" class="day" data-a="day" data-i="'+i+'">'+d+'</button>'}).join("")+'</div></section>';
+  }
+  $("#p-tim").innerHTML=card("on","Allumer à l’heure")+card("off","Éteindre à l’heure")+'<p class="hint">Les horaires sont enregistrés dans le bandeau. Choisis au moins un jour.</p>';
+  function renderT(){
+    ["on","off"].forEach(function(k){
+      var c=$('[data-k="'+k+'"]'),t=T[k];
+      c.querySelector('[data-a="en"]').setAttribute("aria-checked",t.en);
+      c.querySelector('[data-a="time"]').value=t.time;
+      c.querySelectorAll(".day").forEach(function(d,i){d.setAttribute("aria-pressed",!!(t.days&(1<<i)))});
+    });
+  }
+  function pushTimers(){push(syncCmd());push(sched("on"));push(sched("off"))}
+  function timerChanged(){
+    T.touched=true;
+    try{localStorage.setItem("duoco-timers",JSON.stringify(T))}catch(e){}
+    renderT();clearTimeout(tt);
+    tt=setTimeout(function(){
+      if(!connected){setStatus("Horaires gardés. Ils partiront à la connexion.");return}
+      pushTimers();setStatus("Horaires enregistrés dans le bandeau.");
+    },500);
+  }
+  $("#p-tim").addEventListener("click",function(e){
+    var b=e.target.closest("[data-a]");if(!b)return;
+    var t=T[b.closest("[data-k]").dataset.k],a=b.dataset.a;
+    if(a==="en")t.en=!t.en;else if(a==="day")t.days^=1<<(+b.dataset.i);else return;
+    timerChanged();
+  });
+  $("#p-tim").addEventListener("change",function(e){
+    if(e.target.dataset.a!=="time")return;
+    T[e.target.closest("[data-k]").dataset.k].time=e.target.value||"00:00";
+    timerChanged();
+  });
+
+  // Bluetooth
   $("#conn").addEventListener("click",async function(){
     if(!navigator.bluetooth){setStatus("Ce navigateur bloque le Bluetooth. Ouvre cette page dans Bluefy.",true);return}
     if(connected&&ch){ch.service.device.gatt.disconnect();return}
@@ -133,14 +241,16 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
       ch=await svc.getCharacteristic(0xfff3);
       connected=true;$("#conn").textContent="Déconnecter";$("#conn").className="on";
       setStatus("Connecté à "+d.name+".");
+      push(syncCmd());
       push(S.on?ON:OFF);if(S.on)push(colorCmd(),true);
+      if(T.touched){push(sched("on"));push(sched("off"))}
     }catch(e){
       if(e&&e.name==="NotFoundError")setStatus("Aucun bandeau choisi.");
       else setStatus("Connexion impossible. Ferme l’appli DuoCo Strip et réessaie.",true);
     }
   });
 
-  render();
+  renderT();render();
 })();
 </script>
 </body>
